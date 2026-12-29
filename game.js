@@ -122,9 +122,9 @@ function strike(q,dt){const sd=Math.sign(me.lat),ox=Math.cos(q.h)*sd,oz=Math.sin
  if(!me.sk&&(as<.3&&hit<11||hit<2.2)){if(as<.3){const back=Math.cos(me.psi-q.h)<0?Math.PI:0;let r=me.psi-q.h-back;me.psi-=Math.atan2(Math.sin(r),Math.cos(r));me.v*=1-.4*as-Math.min(.2,hit*.018)-dt*.8;if(hit>3){hurt((hit-2)*2.2);if(me.wreck)return;me.bump=.7;buzz(70);snd.thud(hit/30)}else if(Math.abs(me.v)>4&&clock-(me.sc||0)>.12)hurt(.8)}else me.v=0;return}
  if(hit>3||clock-(me.sc||0)>.2){hurt(hit>3?(hit-2)*2.9:.8);if(me.wreck)return}
  if(hit>3){me.bump=1;buzz(90);snd.thud(hit/30)}
- // 도는 중에 꽁무니가 다시 닿는 것은 튕기기만 한다. 처음 박을 때는 닿은 쪽 끝이 밀려나며 돈다
- const tx=-oz,tz=ox,vt=(ux*tx+uz*tz)*(1-Math.min(.55,hit*.02)),bk=-hit*(.2+.1*Math.random()),nx=ox*bk+tx*vt,nz=oz*bk+tz*vt;
- if(Math.hypot(nx,nz)<1.6){me.sk=false;me.v=0;me.slip=0;return}const again=me.sk&&me.kt<1.2;spin(nx,nz,again?me.om:-(Math.sign(ro)||1)*(Math.sign(fo)||1)*Math.min(2.6,.2+hit*.1)*cl((1.02-as)*2.2,.12)*(.85+Math.random()*.3))}
+ // 비스듬히 박으면 속도를 크게 잃고 벽을 따라 나란히 펴진다(돌지 않는다). 정면에 가까우면 거의 그 자리에 선다
+ const tx=-oz,tz=ox,back=Math.cos(me.psi-q.h)<0?Math.PI:0,d=me.psi-q.h-back,r=Math.atan2(Math.sin(d),Math.cos(d)),steep=as>.78,vt=(ux*tx+uz*tz)*(steep?.3:1-Math.min(.7,.12+hit*.024)),bk=-hit*(steep?.12:.06),nx=ox*bk+tx*vt,nz=oz*bk+tz*vt;
+ if(Math.hypot(nx,nz)<1.6){me.sk=false;me.v=0;me.slip=0;return}spin(nx,nz,steep?0:-r*2.2)}
 // 거꾸로 달릴 때의 알맞은 속도
 const spR=(()=>{const o=T.lk.map?Array.from(T.lk,k=>{const q=Math.abs(k)/.93-G*.0003;return q<=0?96:Math.min(96,Math.sqrt(G*1.75/q))}):[];for(let r=0;r<2;r++)for(let i=0;i<N;i++){const v=o[T.m(i-1)],a=.8*P.brk(v)+P.cd*v*v/P.m*.8;o[i]=Math.min(o[i],Math.sqrt(v*v+2*a*T.ds))}return o})();
 // 스티어링 어시스트: 지금 달리는 자리를 지키면서 길을 따라가는 데 필요한 굽힘
