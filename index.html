@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>F RACE</title>
+<meta name="description" content="휴대폰을 핸들처럼 기울여 모는 3D 포뮬러 레이싱. 스파, 모나코, 실버스톤.">
+<meta property="og:title" content="F RACE"><meta property="og:description" content="휴대폰을 핸들처럼 기울여 모는 3D 포뮬러 레이싱. 스파, 모나코, 실버스톤."><meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="F RACE"><meta name="theme-color" content="#4a2fd0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Gothic+A1:wght@500;700;900&display=swap">
+<style>
+/* 1rem 은 화면 높이를 따라 커지고 작아진다. 가로로 든 휴대폰(높이 390px)에서 10px */
+html{font-size:10px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{color-scheme:light;--ink:#1b1730;--sub:#726d87;--hair:#1b173016;--soft:#1b17300d;--acc:#4a2fd0;--mint:#2fd6a8;--red:#ff4b3e;--night:#0d0a1f;--sat:env(safe-area-inset-top,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#9fb0b4;overscroll-behavior:none}
+body{font:500 1.6rem/1.4 "Gothic A1",system-ui,sans-serif;color:var(--ink);word-break:keep-all;-webkit-user-select:none;user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:.3rem solid var(--mint);outline-offset:.2rem}
+.num{font-family:"Saira Condensed","Gothic A1",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.ch{width:2.2rem;height:2.2rem;stroke-width:2.6}
+#app{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;transform-origin:0 0}
+#app.rot{--sal:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-left,0px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+#hud,#menu,#dress,#look,.ov{position:absolute;inset:0}
+#toast{position:absolute;left:50%;top:calc(7.4rem + var(--sat));transform:translateX(-50%);z-index:9;width:max-content;max-width:min(88%,48rem);background:var(--ink);color:#fff;padding:1rem 1.8rem;border-radius:1.6rem;font-size:1.5rem;font-weight:700;text-align:center;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="app"><canvas id="c" aria-label="레이싱 화면"></canvas><i id="notch" style="position:absolute;visibility:hidden;height:0;width:calc(var(--sal) + var(--sar))"></i>
+<style>#load{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;background:#4a2fd0;color:#fff;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}#load b{font:800 7rem/.9 "Saira Condensed",sans-serif;transform:skewX(-9deg)}#load span{width:16rem;height:.5rem;border-radius:.3rem;background:#ffffff33;overflow:hidden}#load i{display:block;height:100%;border-radius:.3rem;background:#fff;transform:scaleX(.05);transform-origin:0 0;transition:transform .3s}</style>
+<div id="load" role="status" aria-label="불러오는 중"><b>F RACE</b><span><i id="lb"></i></span></div>
+
+<style>
+/* 달리는 화면: 순위, 속도, 지도, 조작 상자. 글자는 풍경 위에 바로 쓰고 위쪽만 살짝 어둡게 한다 */
+#hud{pointer-events:none;color:#fff;--w:10.4rem;--g:.9rem;--l:calc(1.4rem + var(--sal));--r:calc(1.4rem + var(--sar));--b:calc(1.4rem + var(--sab))}
+#hud::before,#menu::before{content:"";position:absolute;inset:0 0 auto;height:12rem;background:linear-gradient(#0d0a1f8c,#0d0a1f00);pointer-events:none}
+#hud button,#pad{pointer-events:auto}
+#hud :is(#tower,#dash){text-shadow:0 .1rem .8rem #0d0a1f80}
+#tower{position:absolute;left:calc(1.8rem + var(--sal));top:calc(1rem + var(--sat));padding:.2rem .6rem .4rem 0;text-align:left;line-height:1}
+#pos{font-size:5.2rem;font-weight:800;transition:color .5s}#pos.up{color:var(--mint);transition:none}#pos.dn{color:#ff9187;transition:none}#pos+i{margin-left:.3rem;font:900 2.2rem/1 "Gothic A1",sans-serif}#lap{display:block;margin-top:.5rem;font-size:1.8rem;font-weight:700}
+.lapmode #gaps{display:none}#gaps{display:block;width:15.4rem;margin:.9rem 0 0 -.6rem;padding:.4rem 1rem;border-radius:1.2rem;background:#0d0a1f8c;text-shadow:none}#gaps>span{display:grid;grid-template-columns:auto .4rem minmax(0,1fr) auto;align-items:center;gap:.7rem;height:2.4rem;font:700 1.5rem/1.3 "Gothic A1",sans-serif;white-space:nowrap}#gaps i{font-style:normal;font-weight:500}#gaps u{height:1.5rem;border-radius:.2rem;background:var(--t)}#gaps b{overflow:hidden;text-overflow:ellipsis}#gaps em{font:700 2rem/1 "Saira Condensed",sans-serif}
+.lapmode #pos{font-size:4rem}.lapmode #pos+i{display:none}#lap b{color:var(--mint)}#lap b.slow{color:#ff9187}
+#dash{position:absolute;left:50%;top:calc(1rem + var(--sat));width:22rem;margin-left:-11rem;text-align:center;line-height:1}
+#spd{font-size:5.2rem;font-weight:800}#dash small{margin-left:.5rem;font-size:1.7rem;font-weight:700}#gear{display:none;margin-right:1.2rem;width:3.6rem;border-radius:.8rem;background:#fff;color:var(--ink);text-shadow:none;font:800 3.4rem/4.2rem "Saira Condensed",sans-serif;vertical-align:.5rem}.man #gear{display:inline-block}.man #msg{top:calc(11rem + var(--sat))}
+#rev{display:none;gap:.3rem;margin:.4rem 2rem 0}.man #rev{display:flex}#rev i{flex:1;height:.6rem;border-radius:.2rem;background:#ffffff40}#rev .a{background:#fff}#rev .b{background:var(--red)}
+#hp{margin-top:.3rem;font:700 1.6rem/1.3 "Gothic A1",sans-serif;color:#ffc24a}#hp.bad{color:#ff9187}
+#map{position:absolute;right:calc(7.4rem + var(--sar));top:calc(1rem + var(--sat));width:11.2rem;height:7.6rem}
+#msg{position:absolute;left:50%;top:calc(9.8rem + var(--sat));transform:translateX(-50%);padding:.6rem 1.8rem;border-radius:1.4rem;background:#fff;color:var(--ink);font-size:1.8rem;font-weight:900;white-space:nowrap}#msg:empty{display:none}
+#lights{position:absolute;left:50%;top:calc(8.6rem + var(--sat));transform:translateX(-50%);display:flex;gap:.9rem;padding:1rem 1.4rem;border-radius:3rem;background:#0d0a1fcc}#lights i{width:2.8rem;height:2.8rem;border-radius:50%;background:#ffffff24}#lights i.on{background:#ff2d20;box-shadow:0 0 1.6rem #ff2d20}
+/* 조작 상자: 누른 만큼 아래에서부터 흰색이 찬다 */
+.bx{position:absolute;display:grid;place-items:center;overflow:hidden;border-radius:2rem;background:#0d0a1f47;box-shadow:inset 0 0 0 .2rem #ffffffd9;color:#fff;font-size:1.8rem;font-weight:900}
+.bx>b{position:relative;font-weight:900;text-shadow:0 .1rem .6rem #0d0a1f80}.bx>i{position:absolute;inset:0;background:#ffffff70;clip-path:inset(100% 0 0 0)}
+#pause{right:var(--r);top:calc(1.4rem + var(--sat));width:4.8rem;height:4.8rem;border-radius:1.6rem;overflow:visible}#pause::before{content:"";position:absolute;inset:-1.4rem}#pause svg{width:2.4rem;height:2.4rem;stroke-width:3}
+#gas{right:var(--r);bottom:var(--b);width:var(--w);height:17.4rem}
+#brk{left:var(--l);bottom:var(--b);width:var(--w);height:10.5rem}
+#boost{left:var(--l);bottom:calc(var(--b) + 10.5rem + var(--g));width:var(--w);height:6rem}
+#boost>i{clip-path:none;right:auto;width:var(--c,100%);background:var(--mint);opacity:.55}#boost.on{background:#ffffffd9}#boost.on>i{opacity:1}#boost.on>b{color:var(--ink);text-shadow:none}#boost.low>i{background:var(--red)}
+#up,#dn{display:none;right:calc(var(--r) + var(--w) + var(--g));width:7rem;height:8.25rem;font:800 3.6rem/1 "Saira Condensed",sans-serif}.man :is(#up,#dn){display:grid}#up{bottom:calc(var(--b) + 8.25rem + var(--g))}#dn{bottom:var(--b)}
+#pad{left:var(--l);bottom:var(--b);width:25rem;height:12rem;overflow:visible;touch-action:none}#pad::before{content:"";position:absolute;inset:-4rem -2rem -1.4rem -1.4rem}
+#pad>i{clip-path:none;inset:auto;position:relative;width:8.4rem;height:8.4rem;border-radius:1.4rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84' fill='none' stroke='%231b1730' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 30L20 42l12 12M52 30l12 12-12 12'/%3E%3C/svg%3E") center/100%}
+.touch #gas{height:12rem}.touch #brk{left:auto;right:calc(var(--r) + var(--w) + var(--g));height:12rem}.touch #boost{left:auto;right:var(--r);bottom:calc(var(--b) + 12rem + var(--g));width:calc(var(--w)*2 + var(--g));height:5rem}
+.touch :is(#up,#dn){right:calc(var(--r) + var(--w)*2 + var(--g)*2);width:5.6rem;height:5.55rem}.touch #up{bottom:calc(var(--b) + 5.55rem + var(--g))}
+.narrow #pad{width:21rem}.narrow #hud{--w:9.6rem}
+</style>
+<div id="hud" hidden>
+ <button id="tower" class="num" aria-label="순위표 보기"><b id="pos"></b><i>위</i><span id="lap"><span id="lapt"></span> <b id="dl"></b></span><span id="gaps"><span id="ga"><i>앞</i><u></u><b></b><em></em></span><span id="gb"><i>뒤</i><u></u><b></b><em></em></span></span></button>
+ <div id="dash" class="num"><i id="gear"></i><b id="spd">0</b><small>km/h</small><div id="rev"></div><div id="hp" hidden></div></div>
+ <canvas id="map" width="224" height="152"></canvas>
+ <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="msg" role="status"></div>
+ <button class="bx" id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12"/></svg></button>
+ <div id="pad" class="bx" hidden><i></i></div>
+ <button class="bx" id="boost"><i></i><b>부스트</b></button><button class="bx" id="brk"><i></i><b>브레이크</b></button><button class="bx" id="gas"><i></i><b>액셀</b></button>
+ <span id="fps" class="num"></span>
+ <button class="bx" id="up" aria-label="기어 올리기">+</button><button class="bx" id="dn" aria-label="기어 내리기">−</button>
+</div>
+
+<style>
+/* 시작 화면: 차가 가운데, 고르는 것은 아래 한 줄 */
+.go{display:block;width:100%;height:5.2rem;border-radius:1.4rem;background:var(--acc);color:#fff;font-size:1.8rem;font-weight:900;white-space:nowrap}.go:active{filter:brightness(1.15)}.go:disabled{background:var(--soft);color:var(--sub)}.go.s{background:var(--soft);color:var(--ink)}
+h1{position:absolute;left:calc(2.4rem + var(--sal));top:calc(1.4rem + var(--sat));font:800 4.4rem/1 "Saira Condensed","Gothic A1",sans-serif;color:#fff;transform:skewX(-9deg);transform-origin:0 100%}
+.top{position:absolute;right:calc(1.6rem + var(--sar));top:calc(1.4rem + var(--sat));display:flex;padding:0 .5rem;border-radius:1.6rem;background:#fff}.top button{height:4.6rem;padding:0 1.5rem;font-size:1.6rem;font-weight:700}#on[data-n]::after{content:attr(data-n);display:inline-block;min-width:2rem;height:2rem;margin-left:.6rem;padding:0 .5rem;border-radius:1rem;background:var(--acc);color:#fff;font-size:1.3rem;line-height:2rem;text-align:center;vertical-align:.1rem}
+.bar{position:absolute;left:calc(1.6rem + var(--sal));right:calc(1.6rem + var(--sar));bottom:calc(1.4rem + var(--sab));display:flex;align-items:center;gap:.6rem;height:7rem;padding:.9rem;border-radius:2.2rem;background:#fff}.bar .go{flex:none;width:18rem}
+.pk{flex:1;min-width:0;display:flex;align-items:center;height:5.2rem}.pk+.pk{border-left:.1rem solid var(--hair)}.pk>.ar{flex:none;display:grid;place-items:center;width:4.6rem;height:5.2rem;color:var(--sub)}.pk>.md{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:1rem;height:5.2rem;font-size:1.8rem;font-weight:900;white-space:nowrap}.pk .md b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:900}
+#tmap{flex:none;width:5.6rem;height:3.4rem;stroke:var(--acc);stroke-width:3}
+#chip{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;box-shadow:inset 0 0 0 .1rem #1b173026}
+#tedit svg{flex:none;width:1.6rem;height:1.6rem;stroke-width:2.4;color:var(--sub)}
+.narrow .bar .go{width:13.4rem;font-size:1.7rem}.narrow #chip{display:none}.narrow .pk>.ar{width:3.8rem}.narrow .pk>.md{gap:.7rem;font-size:1.6rem}.narrow #tmap{width:4.4rem}
+</style>
+<div id="menu"><h1>F RACE</h1>
+ <div class="top"><button id="on">온라인</button><button id="ta">기록 도전</button><button id="opt">설정</button></div>
+ <div class="bar"><div class="pk"><button class="ar" id="kp" aria-label="이전 서킷"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="md"><svg id="tmap" aria-hidden="true"><path/></svg><b id="tname"></b></div><button class="ar" id="kx" aria-label="다음 서킷"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="pk"><button class="ar" id="tp" aria-label="이전 팀"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="md" id="tedit" aria-label="팀 꾸미기"><i id="chip"></i><b id="tn"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.800L16.500 3.900a1.700 1.700 0 0 1 2.400 0l1.200 1.200a1.700 1.700 0 0 1 0 2.400L8.800 18.800z"/></svg></button><button class="ar" id="tx" aria-label="다음 팀"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="go" id="race"><span>레이스 </span>시작</button></div></div>
+
+<style>
+/* 나머지 화면: 흰 판 하나, 줄 하나에 하나씩. 줄을 누르면 값이 바뀐다 */
+.ov{z-index:5;display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:calc(1.2rem + var(--sat)) calc(1.6rem + var(--sar)) calc(1.2rem + var(--sab)) calc(1.6rem + var(--sal));background:#0d0a1f59}
+.card{width:min(74rem,100%);max-height:100%;overflow:auto;touch-action:pan-y;padding:1.2rem 2.4rem 1.4rem;border-radius:2.4rem;background:#fff;animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(1.2rem)}}
+.hd{display:flex;align-items:center;justify-content:space-between;height:4.8rem}.hd h2{font-size:2.2rem;font-weight:900}.hd>button{height:4.6rem;margin-right:-1.2rem;padding:0 1.2rem;color:var(--acc);font-size:1.7rem;font-weight:900}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;height:4.5rem;border-top:.1rem solid var(--hair);text-align:left;font-size:1.6rem;white-space:nowrap}.row b{color:var(--acc);font-weight:700}.row:active b{opacity:.5}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4rem}
+.lst{list-style:none;padding:0}.lst li{display:flex;align-items:center;gap:1rem;height:2.9rem;font-size:1.5rem;white-space:nowrap}.lst li>*{flex:none}.card{position:relative}.lst i{width:2rem;font-style:normal;text-align:right;color:var(--sub)}.lst u{width:.5rem;height:1.6rem;border-radius:.2rem;background:var(--t);box-shadow:inset 0 0 0 .1rem #1b17301f}.lst b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700}.lst span{color:var(--sub);font-weight:500}.lst .me{margin:0 -1rem;padding:0 1rem;border-radius:.9rem;background:var(--acc);color:#fff}.lst .me :is(i,span){color:#fff}
+#stop{justify-content:space-between;align-items:flex-start;background:#0d0a1f40}#stop .card{width:27rem;padding:1.4rem}#stop .card .row:first-of-type{border-top:0}#stop .go{margin-bottom:.4rem}#stop .row{padding:0 .8rem}#stop #bcard{width:25rem;padding:1rem 1.6rem;align-self:stretch}.narrow #stop .card{width:24rem}.narrow #stop #bcard{width:22rem}
+</style>
+<div id="stop" class="ov" hidden><div class="card"><button class="go" id="resume">계속하기</button><div id="popts"></div><button class="row" id="cal"><span>지금 각도를 가운데로</span></button><button class="row" id="popt"><span>설정</span></button><button class="row" id="restart"><span>다시 시작</span></button><button class="row" id="quit"><span>나가기</span></button></div>
+ <div class="card" id="bcard"><ol id="board" class="lst num"></ol></div></div>
+<div id="sheet" class="ov" hidden><div class="card"><div class="hd"><h2>설정</h2><button id="close">완료</button></div><div class="cols" id="opts"></div></div></div>
+
+<style>
+#online .card{padding-bottom:1.6rem}
+#nick{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--acc);font:700 max(1.6rem,16px) "Gothic A1",sans-serif;text-align:right;-webkit-user-select:text;user-select:text;touch-action:auto}#nick:focus{outline:none}#nick::placeholder{color:var(--sub);opacity:.7}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem}.duo .go{height:7.4rem}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3.2rem;align-items:center}#oroom .half{align-items:start;min-height:24rem;padding-top:1rem}
+.half p{color:var(--sub);font-size:1.6rem}#otyped,#ocode{display:flex;gap:.8rem;margin:.8rem 0 1.4rem;font-size:4.6rem;font-weight:800;line-height:6.4rem}#otyped span,#ocode span{width:5.4rem;height:6.4rem;border-radius:1.2rem;background:var(--soft);text-align:center}#ocode span{background:var(--acc);color:#fff}
+#okeys{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}#okeys button{height:5.6rem;border-radius:1.4rem;background:var(--soft);font-size:2.6rem;font-weight:700}#okeys button:active{background:var(--acc);color:#fff}#okeys :nth-child(10){visibility:hidden}
+#oopen,#oretry[hidden]{display:none}#oretry{height:3.6rem;font-size:1.6rem;font-weight:700;color:var(--acc)}#olive{color:var(--sub);font-size:1.5rem;margin-top:1rem}#olive:empty{display:none}
+#online.hub #ohome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:3.2rem;min-height:22rem}#online.hub #ohome[hidden]{display:none}#online.hub #oopen{display:block}#online.hub .duo{grid-template-columns:1fr}#online.hub .duo .go{height:6.4rem}#online.hub :is(#ojoin,#ocode){display:none}
+#oopen h3{height:4.5rem;border-top:.1rem solid var(--hair);line-height:4.5rem;font-size:1.6rem;font-weight:500}#oopen p{color:var(--sub);font-size:1.5rem}#orooms{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;max-height:21rem;overflow:auto;touch-action:pan-y}#orooms button{display:flex;align-items:center;gap:1rem;width:100%;height:5.6rem;padding:0 1.6rem;border-radius:1.4rem;background:var(--soft);text-align:left;white-space:nowrap}#orooms button:active{background:var(--hair)}#orooms u{flex:none;width:.6rem;height:2.6rem;border-radius:.3rem;background:var(--t)}#orooms span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1.7rem;font-weight:700}#orooms small{display:block;color:var(--sub);font-size:1.3rem;font-weight:500}#orooms b{flex:none;color:var(--acc);font-size:1.6rem;font-weight:700}#online.hub #olab{margin-bottom:1.2rem;color:var(--ink);font-size:1.8rem;font-weight:700;line-height:1.45}
+#ostat{color:var(--sub);font-size:1.5rem;margin-top:1rem}#ostat:empty{display:none}#oroom .lst li{height:4rem;font-size:1.7rem}#oroom .lst.many li{height:2.9rem;font-size:1.5rem}#oroom .go{margin-top:1.2rem}#owait{min-height:4.400rem}
+</style>
+<div id="online" class="ov" hidden><div class="card"><div class="hd"><h2 id="ohead">온라인</h2><button id="oback">닫기</button></div>
+ <div class="v" id="ohome"><div><label class="row"><span>내 이름</span><input id="nick" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="8글자까지"></label><div class="duo"><button class="go" id="omake">방 만들기</button><button class="go s" id="ojoin">방 번호로 들어가기</button></div><p id="olive" role="status"></p><button id="oretry" hidden>다시 연결하기</button></div><div id="oopen"><h3>열린 방</h3><div id="orooms"></div><p id="onone">아직 열린 방이 없어요. 한 명이 방을 만들면 여기에 바로 떠요.</p></div></div>
+ <div class="v" id="ocodes" hidden><div class="half"><div><p>친구가 알려 준 번호를 누르세요</p><b id="otyped" class="num"></b><button class="go" id="oenter" disabled>들어가기</button></div><div id="okeys" class="num"></div></div></div>
+ <div class="v" id="oroom" hidden><div class="half"><div><p id="olab">친구에게 알려 줄 방 번호</p><b id="ocode" class="num"></b><p id="owait"></p><button class="go" id="ostart">시작</button><button class="go s" id="otilt" hidden>기울기 켜기</button></div><div><div id="oopts"></div><ul id="olist" class="lst"></ul></div></div></div>
+ <p id="ostat" role="status"></p></div></div>
+
+<style>
+#over .card{display:grid;grid-template-columns:26rem minmax(0,1fr);gap:3.2rem;height:100%}#over .ld{display:flex;flex-direction:column;gap:.9rem}#oh{font-size:6.4rem;font-weight:800;line-height:1;margin-top:1rem}#ot{margin-bottom:auto;font-size:2.2rem;font-weight:700;color:var(--sub)}#res{overflow:auto;touch-action:pan-y;padding:.4rem 1rem}
+</style>
+<div id="over" class="ov" hidden><div class="card"><div class="ld"><b id="oh" class="num"></b><p id="ot" class="num"></p><button class="go" id="again">다시 달리기</button><button class="go s" id="omenu">메뉴로</button></div><ol id="res" class="lst num"></ol></div></div>
+
+<style>
+/* 팀 꾸미기: 왼쪽에서 고르면 오른쪽의 차가 바로 바뀐다 */
+#dress,#look{z-index:4;pointer-events:none}:is(#dress,#look) .card{position:absolute;left:calc(1.2rem + var(--sal));top:calc(1.2rem + var(--sat));max-height:calc(100% - 2.4rem - var(--sat) - var(--sab));width:38rem;display:flex;flex-direction:column;padding:.8rem 2rem 1rem;pointer-events:auto}#look .card{width:40rem;padding-bottom:1.2rem}:is(#dress,#look) .hd{flex:none}#look .hd i{margin:.2rem auto 0 1rem;color:var(--sub);font-style:normal;font-size:1.7rem;font-weight:500}#look .seg{margin-bottom:.4rem}#look .seg button{height:4rem}#look .cols{flex:0 1 auto;min-height:18rem;column-gap:2.6rem;grid-auto-rows:minmax(3.6rem,4.8rem)}#look .row{height:100%}#look .cols>:nth-child(-n+2){border-top:0}#dress .hd .pk{flex:1;margin-left:-1.4rem}#dress .hd .md{flex:0 1 auto;font-size:1.9rem}
+#dress .row{flex:1 1 4.4rem;min-height:3.4rem;max-height:5rem}#dress .row span{flex:none;color:var(--sub)}#dress :is(input,textarea):not([type=color]){flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:700 max(1.6rem,16px) "Gothic A1",sans-serif;text-align:right;-webkit-user-select:text;user-select:text;touch-action:auto}#dress :is(input,textarea):focus{outline:none}#dress ::placeholder{color:var(--ink);opacity:.45}#dress #en{height:2.4rem;padding:0;line-height:2.4rem;resize:none;overflow:hidden;white-space:pre}
+.seg{flex:none;display:flex;gap:.4rem;margin:.4rem 0 .9rem;padding:.4rem;border-radius:1.4rem;background:var(--soft)}.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:.7rem;height:3.6rem;border-radius:1.1rem;font-size:1.5rem;font-weight:700;color:var(--sub)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 .1rem .5rem #1b173026}.seg i{width:1.6rem;height:1.6rem;border-radius:50%;box-shadow:inset 0 0 0 .1rem #1b173026}
+#esw{flex:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.6rem}#esw>*{position:relative;aspect-ratio:1;max-height:3.4rem;width:100%;border-radius:1rem;box-shadow:inset 0 0 0 .1rem #1b173026}#esw [aria-pressed=true],#esw [data-on=true]{box-shadow:0 0 0 .2rem #fff,0 0 0 .5rem var(--acc)}
+#esw span{display:block;background:conic-gradient(#e33,#ec2,#3b4,#2bd,#33d,#c3b,#e33);overflow:hidden}#epick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#ere{flex:none;align-self:flex-start;height:3.8rem;margin-top:.4rem;font-size:1.5rem;font-weight:700;color:var(--acc)}#ere:disabled{color:var(--sub);opacity:.5}
+#fps{position:absolute;left:50%;bottom:calc(.5rem + var(--sab));transform:translateX(-50%);font-size:1.5rem;font-weight:700;text-shadow:0 .1rem .5rem #0d0a1f;opacity:.9}#fps:empty{display:none}
+#app.dressing #toast{left:calc(50% + 19.6rem + var(--sal)/2);top:calc(1.6rem + var(--sat))}
+</style>
+<div id="dress" hidden><div class="card"><div class="hd"><div class="pk"><button class="ar" id="ep" aria-label="이전 팀"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="md">팀 꾸미기</b><button class="ar" id="ex" aria-label="다음 팀"><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="eok">완료</button></div>
+ <label class="row"><span>팀</span><textarea id="en" rows="1" autocomplete="off" spellcheck="false" enterkeyhint="done"></textarea></label>
+ <label class="row"><span>선수 1</span><input id="e0" maxlength="12" autocomplete="off" enterkeyhint="done"></label><label class="row"><span>선수 2</span><input id="e1" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+ <div class="seg" data-k="dc" role="group" aria-label="바꿀 색"><button data-v="0"><i></i>바탕</button><button data-v="1"><i></i>보조</button><button data-v="2"><i></i>강조</button></div>
+ <div id="esw"><span data-on="false"><input type="color" id="epick" aria-label="다른 색 고르기"></span></div>
+ <button id="ere">이 팀 처음으로</button></div></div>
+<div id="look" hidden><div class="card"><div class="hd"><h2>그래픽</h2><i id="gfps" class="num"></i><button id="lok">완료</button></div>
+ <div class="seg" id="gq" role="group" aria-label="전체 화질"><button data-q="a">자동</button><button data-q="0">낮음</button><button data-q="1">보통</button><button data-q="2">높음</button><button data-q="3">최고</button></div>
+ <div class="cols" id="gopts"></div></div></div>
+<style>
+/* 폭이 좁은 화면(브라우저 막대가 위아래로 있는 세운 휴대폰)과 높이가 낮은 화면(막대가 있는 눕힌 휴대폰) */
+.tiny #race span{display:none}.tiny .bar .go{width:10rem}.tiny #over .card{grid-template-columns:20rem minmax(0,1fr);gap:2rem}
+.short #hud #gas{height:14.4rem}.short #hud #brk{height:8.5rem}.short #hud #boost{height:5rem;bottom:calc(var(--b) + 8.5rem + var(--g))}.short.touch #hud :is(#gas,#brk,#pad){height:10rem}.short.touch #hud #boost{height:4.2rem;bottom:calc(var(--b) + 10rem + var(--g))}.short #hud #up{height:6.75rem;bottom:calc(var(--b) + 6.75rem + var(--g))}.short #hud #dn{height:6.75rem}.short.touch #hud :is(#up,#dn){height:4.55rem}.short.touch #hud #up{bottom:calc(var(--b) + 4.55rem + var(--g))}
+.short #opts{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2.6rem}.short .row{height:4rem}.short .hd{height:4.2rem}.short #okeys button{height:4.4rem}.short #oroom .half{min-height:0;padding-top:0}.short #orooms{max-height:15rem}.short #orooms button{height:4.8rem}.short #online.hub #ohome{min-height:0}.short #owait{min-height:2.4rem}.short #dress .row{min-height:3.2rem}.short .seg button{height:2.9rem}.short #esw>*{max-height:2.5rem}.short #ere{height:3rem}.short #look .seg button{height:3rem}.short #look .cols{min-height:13.5rem;grid-auto-rows:minmax(2.7rem,4.4rem)}
+</style>
+<div id="toast" role="status" hidden></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script>window.LB=k=>{const e=document.getElementById('lb');if(e)e.style.transform='scaleX('+k+')'};LB(.12)</script>
+<script src="teams.js"></script><script src="track.js"></script><script src="car.js"></script><script>LB(.3)</script><script src="tex.js"></script><script>LB(.42);/* 서킷마다 따로 쓰는 그림과 풍경은 고른 것만 받는다 */if(TRACK.id!=='forest')document.write('<script src="tx-'+TRACK.id+'.js"><\/script>'+(TRACK.id==='monaco'?'<script src="city.js"><\/script>':''))</script><script>LB(.5)</script>
+<script src="gfx.js"></script><script src="cars.js"></script><script src="world.js"></script><script src="post.js"></script><script src="fx.js"></script><script src="net.js"></script><script src="game.js"></script>
+</body></html>
