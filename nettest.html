@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>연결 테스트</title><input id="c" aria-label="번호"><button id="h">방 만들기</button><button id="j">들어가기</button><pre id="o" role="status">대기</pre><script src="net.js"></script><script>
+const o=document.getElementById('o'),c=document.getElementById('c');let n,k=0;const show=()=>{o.textContent='방 '+n.code+' / 사람 '+n.peers.size+' / '+JSON.stringify([...n.peers.values()].map(p=>[p.n,p.k||0]))};
+async function go(host){o.textContent='연결 중';n=new Net();const t=Date.now();try{await n.open(host,c.value,host?{n:'host',t:0,h:{m:'ai',r:0,t:Date.now(),k:'forest'}}:{n:'guest',t:1});n.onchange=show;n.onlost=()=>o.textContent='끊김';setInterval(()=>{n.set({k:++k});show()},500);document.title='연결됨 '+(Date.now()-t)+'ms'}catch(e){o.textContent='실패 '+e.message}}
+h.onclick=()=>go(true);j.onclick=()=>go(false)</script>
