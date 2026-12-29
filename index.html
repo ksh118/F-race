@@ -104,10 +104,10 @@ h1{position:absolute;left:calc(2.4rem + var(--sal));top:calc(1.4rem + var(--sat)
 </style>
 <div id="stop" class="ov" hidden><div class="card"><button class="go" id="resume">계속하기</button><div id="popts"></div><button class="row" id="cal"><span>지금 각도를 가운데로</span></button><button class="row" id="popt"><span>설정</span></button><button class="row" id="restart"><span>다시 시작</span></button><button class="row" id="quit"><span>나가기</span></button></div>
  <div class="card" id="bcard"><ol id="board" class="lst num"></ol></div></div>
-<div id="sheet" class="ov" hidden><div class="card"><div class="hd"><h2>설정</h2><button id="close">완료</button></div><div class="cols" id="opts"></div></div></div>
+<div id="sheet" class="ov" hidden><div class="card"><div class="hd"><h2>설정</h2><button id="close">완료</button></div><p id="osh" hidden>나머지 설정은 방장이 정해요.</p><div class="cols" id="opts"></div></div></div>
 
 <style>
-#online .card{padding-bottom:1.6rem}
+#online .card{padding-bottom:1.6rem}#oset{margin:0 0 0 auto!important}#osh{color:var(--sub);font-size:1.5rem;margin-bottom:.6rem}
 #nick{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--acc);font:700 max(1.6rem,16px) "Gothic A1",sans-serif;text-align:right;-webkit-user-select:text;user-select:text;touch-action:auto}#nick:focus{outline:none}#nick::placeholder{color:var(--sub);opacity:.7}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem}.duo .go{height:7.4rem}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3.2rem;align-items:center}#oroom .half{align-items:start;min-height:24rem;padding-top:1rem}
@@ -118,7 +118,7 @@ h1{position:absolute;left:calc(2.4rem + var(--sal));top:calc(1.4rem + var(--sat)
 #oopen h3{height:4.5rem;border-top:.1rem solid var(--hair);line-height:4.5rem;font-size:1.6rem;font-weight:500}#oopen p{color:var(--sub);font-size:1.5rem}#orooms{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;max-height:21rem;overflow:auto;touch-action:pan-y}#orooms button{display:flex;align-items:center;gap:1rem;width:100%;height:5.6rem;padding:0 1.6rem;border-radius:1.4rem;background:var(--soft);text-align:left;white-space:nowrap}#orooms button:active{background:var(--hair)}#orooms u{flex:none;width:.6rem;height:2.6rem;border-radius:.3rem;background:var(--t)}#orooms span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1.7rem;font-weight:700}#orooms small{display:block;color:var(--sub);font-size:1.3rem;font-weight:500}#orooms b{flex:none;color:var(--acc);font-size:1.6rem;font-weight:700}#online.hub #olab{margin-bottom:1.2rem;color:var(--ink);font-size:1.8rem;font-weight:700;line-height:1.45}
 #ostat{color:var(--sub);font-size:1.5rem;margin-top:1rem}#ostat:empty{display:none}#oroom .lst li{height:4rem;font-size:1.7rem}#oroom .lst.many li{height:2.9rem;font-size:1.5rem}#oroom .go{margin-top:1.2rem}#owait{min-height:4.400rem}
 </style>
-<div id="online" class="ov" hidden><div class="card"><div class="hd"><h2 id="ohead">온라인</h2><button id="oback">닫기</button></div>
+<div id="online" class="ov" hidden><div class="card"><div class="hd"><h2 id="ohead">온라인</h2><button id="oset" hidden>설정</button><button id="oback">닫기</button></div>
  <div class="v" id="ohome"><div><label class="row"><span>내 이름</span><input id="nick" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="8글자까지"></label><div class="duo"><button class="go" id="omake">방 만들기</button><button class="go s" id="ojoin">방 번호로 들어가기</button></div><p id="olive" role="status"></p><button id="oretry" hidden>다시 연결하기</button></div><div id="oopen"><h3>열린 방</h3><div id="orooms"></div><p id="onone">아직 열린 방이 없어요. 한 명이 방을 만들면 여기에 바로 떠요.</p></div></div>
  <div class="v" id="ocodes" hidden><div class="half"><div><p>친구가 알려 준 번호를 누르세요</p><b id="otyped" class="num"></b><button class="go" id="oenter" disabled>들어가기</button></div><div id="okeys" class="num"></div></div></div>
  <div class="v" id="oroom" hidden><div class="half"><div><p id="olab">친구에게 알려 줄 방 번호</p><b id="ocode" class="num"></b><p id="owait"></p><button class="go" id="ostart">시작</button><button class="go s" id="otilt" hidden>기울기 켜기</button></div><div><div id="oopts"></div><ul id="olist" class="lst"></ul></div></div></div>
@@ -158,6 +158,6 @@ h1{position:absolute;left:calc(2.4rem + var(--sal));top:calc(1.4rem + var(--sat)
 <div id="toast" role="status" hidden></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
 <script>window.LB=k=>{const e=document.getElementById('lb');if(e)e.style.transform='scaleX('+k+')'};LB(.12)</script>
-<script src="teams.js"></script><script src="track.js"></script><script src="car.js"></script><script>LB(.3)</script><script src="tex.js"></script><script>LB(.42);/* 서킷마다 따로 쓰는 그림과 풍경은 고른 것만 받는다 */if(TRACK.id!=='forest')document.write('<script src="tx-'+TRACK.id+'.js"><\/script>'+(TRACK.id==='monaco'?'<script src="city.js"><\/script>':''))</script><script>LB(.5)</script>
-<script src="gfx.js"></script><script src="cars.js"></script><script src="world.js"></script><script src="post.js"></script><script src="fx.js"></script><script src="net.js"></script><script src="game.js"></script>
+<script src="teams.js?v=1798515353"></script><script src="track.js?v=1798515353"></script><script src="car.js"></script><script>LB(.3)</script><script src="tex.js"></script><script>LB(.42);/* 서킷마다 따로 쓰는 그림과 풍경은 고른 것만 받는다 */if(TRACK.id!=='forest')document.write('<script src="tx-'+TRACK.id+'.js"><\/script>'+(TRACK.id==='monaco'?'<script src="city.js"><\/script>':''))</script><script>LB(.5)</script>
+<script src="gfx.js?v=1798515353"></script><script src="cars.js?v=1798515353"></script><script src="world.js?v=1798515353"></script><script src="post.js?v=1798515353"></script><script src="fx.js?v=1798515353"></script><script src="net.js?v=1798515353"></script><script src="game.js?v=1798515353"></script>
 </body></html>
